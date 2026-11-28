@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Proposal template placeholder map",
+  "description": "Every {{placeholder}} in the Google Docs proposal template, where its value comes from, and a fallback. Keep this in sync with buildProposal_() in apps-script.js.",
+  "template": "Created by setupTemplate() in apps-script.js. Its Doc ID is stored in Script Property TEMPLATE_DOC_ID.",
+  "placeholders": {
+    "agency_name":          { "source": "script_property:AGENCY_NAME",   "fallback": "Our Agency" },
+    "sender_name":          { "source": "script_property:SENDER_NAME",   "fallback": "The Team" },
+    "date":                 { "source": "generated",                     "format": "d MMMM yyyy" },
+    "client_name":          { "source": "lead.name" },
+    "company":              { "source": "lead.company",                  "fallback": "lead.name" },
+    "headline":             { "source": "gemini.pitch_headline",         "maxChars": 160 },
+    "summary":              { "source": "gemini.summary",                "maxChars": 600 },
+    "pain_points":          { "source": "gemini.pain_points",            "render": "bullet list" },
+    "recommended_services": { "source": "gemini.recommended_services",   "render": "bullet list" },
+    "pitch_body":           { "source": "gemini.pitch_body",             "maxChars": 2500 },
+    "next_step":            { "source": "gemini.next_step",              "maxChars": 300 }
+  }
+}

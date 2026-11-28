@@ -1,0 +1,6 @@
+.env
+out/
+__pycache__/
+*.pyc
+.clasp.json
+.DS_Store

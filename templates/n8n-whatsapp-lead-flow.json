@@ -1,0 +1,68 @@
+{
+  "name": "WhatsApp lead intake -> Apps Script lead engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-lead",
+        "responseMode": "onReceived"
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "WhatsApp Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "whatsapp-lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalise a WhatsApp Cloud API message into the lead schema.\nconst entry = $input.first().json.body?.entry?.[0]?.changes?.[0]?.value;\nconst msg = entry?.messages?.[0];\nif (!msg || msg.type !== 'text') return [];\nconst contact = entry.contacts?.[0] ?? {};\nreturn [{ json: {\n  name: contact.profile?.name ?? 'WhatsApp lead',\n  // WhatsApp gives no email. The Apps Script accepts a placeholder and the sales team collects it on the call.\n  email: `${msg.from}@whatsapp.invalid`,\n  phone: msg.from,\n  message: msg.text.body,\n  source: 'whatsapp'\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Normalise Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.APPS_SCRIPT_WEBAPP_URL }}?secret={{ $env.WEBHOOK_SECRET }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "redirect": { "redirect": { "followRedirects": true } } }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Send to Lead Engine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $('Normalise Lead').item.json.phone, type: 'text', text: { body: 'Thanks for reaching out! Our team has your message and will reply shortly.' } }) }}"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Auto-reply on WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "WhatsApp Webhook": { "main": [[{ "node": "Normalise Lead", "type": "main", "index": 0 }]] },
+    "Normalise Lead": { "main": [[{ "node": "Send to Lead Engine", "type": "main", "index": 0 }]] },
+    "Send to Lead Engine": { "main": [[{ "node": "Auto-reply on WhatsApp", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "notes": "Self-hosted n8n. Set env vars APPS_SCRIPT_WEBAPP_URL, WEBHOOK_SECRET, WHATSAPP_PHONE_NUMBER_ID, and attach an HTTP Header Auth credential (Authorization: Bearer <token>) to the reply node. Meta also requires a GET verification handler for the webhook; see README."
+  }
+}
