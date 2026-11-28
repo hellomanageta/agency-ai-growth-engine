@@ -1,0 +1,21 @@
+{
+  "url": "https://example.org/",
+  "fetched": "2026-11-28",
+  "status": 200,
+  "final_url": "https://example.org/",
+  "title": "Example Domain",
+  "title_len": 14,
+  "meta_description": "",
+  "meta_len": 0,
+  "canonical": "",
+  "robots": "",
+  "h1": [],
+  "h2_count": 0,
+  "h2": [],
+  "jsonld_blocks": 0,
+  "images": 0,
+  "images_missing_alt": 0,
+  "internal_links": 0,
+  "word_count": 27,
+  "content_hash": "032cfbf80bdd"
+}
