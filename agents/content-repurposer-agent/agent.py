@@ -19,7 +19,7 @@ import time
 
 import requests
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 SCHEMA = {

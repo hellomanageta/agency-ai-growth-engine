@@ -74,7 +74,7 @@ Create one in [Google AI Studio](https://aistudio.google.com/). Keep it out of t
 | `SALES_EMAIL` | optional | cc'd on every proposal, used as reply-to |
 | `PROMPT_URL` | optional | Raw URL of `system-prompt.md` in your repo, so prompt changes ship via PR |
 | `GITHUB_TOKEN` | if repo is private | Fine-grained, read-only, contents |
-| `GEMINI_MODEL` | optional | Defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | optional | Defaults to `gemini-3.8-flash` |
 | `MIN_SCORE_FOR_PROPOSAL` / `MIN_SCORE_FOR_ALERT` | optional | Default 40 / 40 |
 | `OUTPUT_FOLDER_ID` | optional | Drive folder for generated proposals |
 

@@ -22,7 +22,7 @@ ROOT = HERE.parent.parent
 SNAP_DIR = HERE / "snapshots"
 REPORT_DIR = ROOT / "reports"
 UA = "Mozilla/5.0 (compatible; AgencyAuditBot/1.0)"
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 
 class SeoParser(HTMLParser):

@@ -119,7 +119,7 @@ function processLead_(lead, p) {
 
 function qualifyLead_(lead, p) {
   if (!p.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY missing');
-  const model = p.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = p.GEMINI_MODEL || 'gemini-3.8-flash';
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
 
   const userPayload = {
@@ -348,7 +348,7 @@ function logLead_(lead, q, proposal, emailStatus, chatStatus, errors, p) {
   const row = [
     new Date(), lead.lead_id, lead.source, lead.name, lead.email, lead.company, lead.phone, lead.message,
     lead.budget, q.score, q.tier, q.summary, q.recommended_services.join('; '),
-    proposal ? proposal.url : '', emailStatus, chatStatus, errors.join(' | '), p.GEMINI_MODEL || 'gemini-2.5-flash'
+    proposal ? proposal.url : '', emailStatus, chatStatus, errors.join(' | '), p.GEMINI_MODEL || 'gemini-3.8-flash'
   ].map(sheetSafe_);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
