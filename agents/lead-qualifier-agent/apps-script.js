@@ -95,16 +95,21 @@ function processLead_(lead, p) {
     }
   }
 
-  // 4. Alert sales on Google Chat
+  // 4. Alert sales: Google Chat if configured, otherwise email
   let chatStatus = 'skipped';
   const minAlert = Number(p.MIN_SCORE_FOR_ALERT || 40);
-  if (p.CHAT_WEBHOOK_URL && (q.score >= minAlert || q.tier === 'REVIEW' || errors.length)) {
+  if (q.score >= minAlert || q.tier === 'REVIEW' || errors.length) {
     try {
-      notifyChat_(lead, q, proposal, p, errors);
-      chatStatus = 'sent';
+      if (p.CHAT_WEBHOOK_URL) {
+        notifyChat_(lead, q, proposal, p, errors);
+        chatStatus = 'sent';
+      } else if (p.SALES_EMAIL) {
+        notifySalesEmail_(lead, q, proposal, p, errors);
+        chatStatus = 'email_sent';
+      }
     } catch (err) {
       chatStatus = 'failed';
-      errors.push('chat: ' + err.message);
+      errors.push('alert: ' + err.message);
     }
   }
 
@@ -326,6 +331,22 @@ function notifyChat_(lead, q, proposal, p, errors) {
   UrlFetchApp.fetch(p.CHAT_WEBHOOK_URL, {
     method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(payload)
   });
+}
+
+function notifySalesEmail_(lead, q, proposal, p, errors) {
+  const emoji = { HOT: '🔥', WARM: '🟠', COLD: '🧊', REVIEW: '⚠️' }[q.tier] || '';
+  const lines = [
+    emoji + ' ' + q.tier + ' lead: ' + lead.name + ' (' + (lead.company || lead.source) + ')',
+    'Score: ' + q.score + '/100',
+    'Contact: ' + lead.name + ' <' + lead.email + '>',
+    '',
+    q.summary || '(no summary)',
+    q.recommended_services.length ? 'Recommended: ' + q.recommended_services.join(', ') : '',
+    proposal ? 'Proposal: ' + proposal.url : '',
+    errors.length ? 'Errors: ' + errors.join(' | ') : ''
+  ].filter(Boolean);
+  GmailApp.sendEmail(p.SALES_EMAIL, emoji + ' ' + q.tier + ' lead: ' + lead.name, lines.join('\n'),
+    { name: p.AGENCY_NAME || 'Lead Engine' });
 }
 
 /* ------------------------------------------------------------------ */
